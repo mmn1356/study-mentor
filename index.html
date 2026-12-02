@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2563EB" />
+    <meta name="description" content="学习导师计划 - 选导师、定考试、生成可打卡的备考计划，支持日历导出与本地备份" />
+
+    <!-- 分享卡片：微信 / 群里发链接时显示标题与说明，而不是一串裸地址 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="学习导师计划" />
+    <meta property="og:title" content="学习导师计划 · 选对导师，照着做就行" />
+    <meta property="og:description" content="14 位导师的方法论叠加 14 种考试的阶段规律，自动拆成每天可执行、可打卡的任务。" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="学习导师" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- iOS 不支持 SVG 作为主屏图标，必须给 PNG -->
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>学习导师计划</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <nav id="tabbar" class="tabbar" hidden></nav>
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
