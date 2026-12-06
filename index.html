@@ -1,33 +1,396 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#2563EB" />
-    <meta name="description" content="学习导师计划 - 选导师、定考试、生成可打卡的备考计划，支持日历导出与本地备份" />
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学习导师计划 · 高保真原型 - 即时设计</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233E6BFF'/%3E%3Cpath d='M11 20.2c0 2 1.7 3 3.7 3 2.2 0 3.6-1.1 3.6-2.9 0-1.7-1.2-2.4-3.5-2.9-2.6-.6-3.6-1.6-3.6-3.3C11.2 12.3 13 11.3 15 11.3c2 0 3.5 1 3.6 2.7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M21.5 11.6v11.4' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --brand:#3E6BFF;
+    --brand-soft:#EEF2FF;
+    --ink:#1D2129;
+    --ink-2:#4E5969;
+    --ink-3:#86909C;
+    --line:#E5E6EB;
+    --canvas:#F2F3F5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:13px;color:var(--ink);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+  ul{list-style:none}
 
-    <!-- 分享卡片：微信 / 群里发链接时显示标题与说明，而不是一串裸地址 -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="学习导师计划" />
-    <meta property="og:title" content="学习导师计划 · 选对导师，照着做就行" />
-    <meta property="og:description" content="14 位导师的方法论叠加 14 种考试的阶段规律，自动拆成每天可执行、可打卡的任务。" />
+  /* 顶栏 */
+  .top{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:14px;position:relative;z-index:30}
+  .brand{display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid var(--line);height:28px;flex:none}
+  .brand-mark{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(135deg,#3E6BFF,#5B8BFF);box-shadow:0 1px 3px rgba(62,107,255,.35)}
+  .brand-name{font-size:13.5px;font-weight:600;letter-spacing:.3px}
+  .doc{display:flex;align-items:center;gap:6px;min-width:0}
+  .doc-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+  .doc-tag{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:0 5px;line-height:16px;flex:none}
+  .spacer{flex:1}
+  .avatars{display:flex}
+  .av{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-left:-7px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .av:first-child{margin-left:0}
+  .btn{height:30px;padding:0 14px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s}
+  .btn-ghost{color:var(--ink-2)}
+  .btn-ghost:hover{background:#F2F3F5}
+  .btn-primary{background:var(--brand);color:#fff;font-weight:500}
+  .btn-primary:hover{background:#3159E8}
+  .icon-btn{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--ink-2)}
+  .icon-btn:hover{background:#F2F3F5}
 
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="学习导师" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="mobile-web-app-capable" content="yes" />
+  .body{display:flex;height:calc(100% - 52px - 34px)}
 
-    <!-- iOS 不支持 SVG 作为主屏图标，必须给 PNG -->
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <title>学习导师计划</title>
-    <link rel="stylesheet" href="./src/styles.css" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <nav id="tabbar" class="tabbar" hidden></nav>
-    <div id="toast" class="toast" hidden></div>
-    <script type="module" src="./src/main.js"></script>
-  </body>
+  /* 左栏 */
+  .side{width:236px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+  .side-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 14px;color:var(--ink-2);font-size:12px;flex:none}
+  #pageList{flex:1;overflow-y:auto;padding:0 8px 16px}
+  #pageList::-webkit-scrollbar{width:8px}
+  #pageList::-webkit-scrollbar-thumb{background:#D8DAE0;border-radius:4px}
+  .page-item{display:flex;align-items:center;gap:9px;padding:6px;border-radius:5px;cursor:pointer;border:1px solid transparent}
+  .page-item:hover{background:#F7F8FA}
+  .page-item.on{background:var(--brand-soft);border-color:#D6E0FF}
+  .page-item.on .page-t{color:var(--brand);font-weight:500}
+  .thumb{width:30px;height:38px;flex:none;border-radius:3px;border:1px solid var(--line);background:linear-gradient(160deg,#EAF0FF,#F7F9FF);position:relative;overflow:hidden}
+  .thumb::after{content:"";position:absolute;left:5px;right:5px;top:6px;height:3px;border-radius:2px;background:#C9D6F8;box-shadow:0 6px 0 #DDE5FB,0 12px 0 #DDE5FB,0 18px 0 #E6ECFC}
+  .thumb.wide{width:42px;height:26px}
+  .thumb.wide::after{left:4px;right:4px;top:5px;box-shadow:0 5px 0 #DDE5FB}
+  .page-t{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-n{font-size:11px;color:#B4B9C4;margin-left:auto;flex:none;font-variant-numeric:tabular-nums}
+  .side-foot{border-top:1px solid var(--line);height:34px;display:flex;align-items:center;padding:0 14px;color:var(--ink-3);font-size:11px;gap:6px;flex:none}
+
+  /* 画布 */
+  .canvas{flex:1;overflow:auto;padding:34px 40px 80px;position:relative}
+  .canvas::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#DDE0E6 1px,transparent 1px);background-size:22px 22px;opacity:.5}
+  .canvas>*{position:relative}
+  .group{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:11.5px;margin:0 0 16px;font-weight:500}
+  .group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#DDE0E6,transparent)}
+  .group.second{margin-top:54px}
+  .grid{display:grid;gap:40px 34px}
+  .grid.mobile{grid-template-columns:repeat(auto-fill,minmax(272px,1fr))}
+  .grid.desktop{grid-template-columns:1fr}
+
+  .art{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+  .frame{width:100%;overflow:hidden;border-radius:5px;background:#fff;position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.07);outline:1px solid rgba(0,0,0,.04);transition:box-shadow .18s,outline-color .18s}
+  .art:hover .frame{box-shadow:0 2px 8px rgba(0,0,0,.1),0 12px 32px rgba(0,0,0,.13)}
+  .art.on .frame{outline:2px solid var(--brand)}
+  .frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:top left;pointer-events:none;background:#fff}
+  .frame .hit{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;opacity:0;transition:opacity .18s;background:linear-gradient(180deg,transparent 60%,rgba(15,23,42,.05))}
+  .art:hover .hit{opacity:1}
+  .hit span{background:rgba(29,33,41,.82);color:#fff;font-size:11.5px;padding:5px 12px;border-radius:14px;backdrop-filter:blur(4px)}
+  .label{font-size:11.5px;color:var(--ink-3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .art.on .label{color:var(--brand)}
+
+  /* 状态栏 */
+  .status{height:34px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--ink-3);font-size:11.5px}
+  .status .l,.status .r{display:flex;align-items:center;gap:14px}
+
+  /* 演示 */
+  .present{position:fixed;inset:0;z-index:100;background:#1B1C1F;display:none;align-items:center;justify-content:center}
+  .present.show{display:flex}
+  .present .bar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;color:rgba(255,255,255,.86);font-size:12.5px;opacity:.35;transition:opacity .2s;z-index:2}
+  .present:hover .bar{opacity:1}
+  .present .bar .spacer{flex:1}
+  .pbtn{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:rgba(255,255,255,.85)}
+  .pbtn:hover{background:rgba(255,255,255,.12)}
+  .pwrap{position:relative}
+  .pwrap iframe{border:0;display:block;background:#fff;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.6);transform-origin:center center}
+  .pnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s;z-index:2}
+  .present:hover .pnav{opacity:1}
+  .pnav:hover{background:rgba(255,255,255,.2)}
+  .pnav:disabled{opacity:0!important;pointer-events:none}
+  .pnav.prev{left:18px}
+  .pnav.next{right:18px}
+  .pfoot{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.1);color:rgba(255,255,255,.9);padding:5px 14px;border-radius:20px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);z-index:2}
+
+  .toast{position:fixed;left:50%;top:72px;transform:translateX(-50%) translateY(-8px);background:rgba(29,33,41,.88);color:#fff;font-size:12.5px;padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:.22s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:860px){
+    .side{display:none}
+    .canvas{padding:18px 16px 56px}
+    .grid.mobile{grid-template-columns:repeat(2,1fr);gap:24px 16px}
+    .doc-tag,.avatars,.btn-ghost{display:none}
+    .status .l{display:none}
+    .pnav{display:none}
+  }
+  @media (max-width:430px){
+    .grid.mobile{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg width="13" height="13" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M11 20.2c0 2 1.7 3 3.7 3 2.2 0 3.6-1.1 3.6-2.9 0-1.7-1.2-2.4-3.5-2.9-2.6-.6-3.6-1.6-3.6-3.3C11.2 12.3 13 11.3 15 11.3c2 0 3.5 1 3.6 2.7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M21.5 11.6v11.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="brand-name">即时设计</span>
+  </div>
+
+  <div class="doc">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 2.6h5.2L13 6.4v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.8a1 1 0 0 1 1-1Z" stroke="#86909C" stroke-width="1.2"/><path d="M9 2.8v4h3.8" stroke="#86909C" stroke-width="1.2"/></svg>
+    <span class="doc-name">学习导师计划 · 高保真原型</span>
+    <span class="doc-tag">仅查看</span>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="avatars">
+    <span class="av" style="background:#3E6BFF">张</span>
+    <span class="av" style="background:#00B42A">黄</span>
+    <span class="av" style="background:#FF7D00">郭</span>
+    <span class="av" style="background:#F53F3F">伍</span>
+  </div>
+
+  <button class="btn btn-ghost" id="shareBtn">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.4 9.6 9.6 6.4M6.8 4.2l1-1a2.7 2.7 0 0 1 3.8 3.8l-1 1M9.2 11.8l-1 1a2.7 2.7 0 0 1-3.8-3.8l1-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    分享
+  </button>
+  <button class="btn btn-primary" id="presentBtn">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4c0 .3.3.5.6.3l8-5.2a.4.4 0 0 0 0-.6l-8-5.2a.4.4 0 0 0-.6.3Z"/></svg>
+    演示
+  </button>
+</header>
+
+<div class="body">
+  <aside class="side">
+    <div class="side-head"><b>页面</b><span style="color:#B4B9C4;font-size:11px">19</span></div>
+    <ul id="pageList"></ul>
+    <div class="side-foot">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 6h11" stroke="currentColor" stroke-width="1.2"/></svg>
+      共 19 个画板
+    </div>
+  </aside>
+
+  <main class="canvas" id="canvas">
+    <div class="group">手机端 · iPhone 14 Pro　390 × 844</div>
+    <div class="grid mobile" id="gridMobile"></div>
+    <div class="group second">桌面端 · 1440 × 900</div>
+    <div class="grid desktop" id="gridDesktop"></div>
+  </main>
+</div>
+
+<footer class="status">
+  <div class="l"><span>画布</span><span id="canvasHint">点击任意画板进入演示，可直接操作</span></div>
+  <div class="r"><span id="curPage">首页</span><span>19 个画板</span></div>
+</footer>
+
+<div class="present" id="present">
+  <div class="bar">
+    <span style="font-weight:600;letter-spacing:.3px">学习导师计划</span>
+    <span style="color:rgba(255,255,255,.4)">|</span>
+    <span id="pTitle" style="color:rgba(255,255,255,.7)">首页</span>
+    <span class="spacer"></span>
+    <span style="color:rgba(255,255,255,.45);font-size:11.5px" id="pHint">可在画板内直接操作</span>
+    <button class="pbtn" id="pClose" title="退出演示">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <button class="pnav prev" id="pPrev">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="pwrap"><iframe id="pFrame" src="about:blank"></iframe></div>
+  <button class="pnav next" id="pNext">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="pfoot"><span id="pNum">1 / 19</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APP = './app.html';
+
+const PAGES = [
+  {t:'首页',        r:'/',                 w:390,  h:844, g:'mobile'},
+  {t:'今日计划',    r:'/today',            w:390,  h:844, g:'mobile'},
+  {t:'计划详情',    r:'/plan',             w:390,  h:844, g:'mobile'},
+  {t:'单日任务',    r:'/day/2026-12-08',   w:390,  h:844, g:'mobile'},
+  {t:'导师列表',    r:'/mentor',           w:390,  h:844, g:'mobile'},
+  {t:'导师详情',    r:'/mentor/liu-xiaoyan', w:390,h:844, g:'mobile'},
+  {t:'考试选择',    r:'/exam',             w:390,  h:844, g:'mobile'},
+  {t:'考试详情',    r:'/exam/kaoyan',      w:390,  h:844, g:'mobile'},
+  {t:'我的计划',    r:'/my-plans',         w:390,  h:844, g:'mobile'},
+  {t:'学习统计',    r:'/stats',            w:390,  h:844, g:'mobile'},
+  {t:'数据备份',    r:'/backup',           w:390,  h:844, g:'mobile'},
+  {t:'偏好设置',    r:'/config',           w:390,  h:844, g:'mobile'},
+  {t:'关于我们',    r:'/about',            w:390,  h:844, g:'mobile'},
+  {t:'空状态提示',  r:'/my-plans',         w:390,  h:844, g:'mobile'},
+  {t:'页面不存在',  r:'/not-exist',        w:390,  h:844, g:'mobile'},
+  {t:'桌面端 · 首页',     r:'/',      w:1440, h:900, g:'desktop'},
+  {t:'桌面端 · 计划详情', r:'/plan',  w:1440, h:900, g:'desktop'},
+  {t:'桌面端 · 考试选择', r:'/exam',  w:1440, h:900, g:'desktop'},
+  {t:'桌面端 · 学习统计', r:'/stats', w:1440, h:900, g:'desktop'},
+];
+
+const gm = document.getElementById('gridMobile');
+const gd = document.getElementById('gridDesktop');
+const list = document.getElementById('pageList');
+let cur = 0;
+
+PAGES.forEach((p, i) => {
+  const art = document.createElement('div');
+  art.className = 'art';
+  art.dataset.i = i;
+
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+
+  const iframe = document.createElement('iframe');
+  iframe.src = APP + '#' + p.r;
+  iframe.width = p.w;
+  iframe.height = p.h;
+  iframe.loading = 'lazy';
+  iframe.setAttribute('title', p.t);
+  frame.style.aspectRatio = p.w + ' / ' + p.h;
+  frame.appendChild(iframe);
+
+  const hit = document.createElement('div');
+  hit.className = 'hit';
+  hit.innerHTML = '<span>点击进入演示</span>';
+  frame.appendChild(hit);
+
+  const label = document.createElement('div');
+  label.className = 'label';
+  label.textContent = p.t;
+
+  art.appendChild(frame);
+  art.appendChild(label);
+  (p.g === 'mobile' ? gm : gd).appendChild(art);
+  art.addEventListener('click', () => { select(i); openPresent(i); });
+
+  const li = document.createElement('li');
+  li.className = 'page-item';
+  li.innerHTML = '<span class="thumb ' + (p.g === 'desktop' ? 'wide' : '') + '"></span>' +
+                 '<span class="page-t">' + p.t + '</span>' +
+                 '<span class="page-n">' + String(i + 1).padStart(2, '0') + '</span>';
+  li.addEventListener('click', () => { select(i); art.scrollIntoView({behavior:'smooth', block:'center'}); });
+  list.appendChild(li);
+
+  p._art = art; p._frame = frame; p._iframe = iframe; p._li = li;
+});
+
+function fitFrames() {
+  PAGES.forEach(p => {
+    const w = p._frame.clientWidth;
+    if (!w) return;
+    const s = w / p.w;
+    p._iframe.style.width = p.w + 'px';
+    p._iframe.style.height = p.h + 'px';
+    p._iframe.style.transform = 'scale(' + s + ')';
+  });
+}
+window.addEventListener('resize', fitFrames);
+window.addEventListener('load', fitFrames);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFrames);
+setTimeout(fitFrames, 60);
+setTimeout(fitFrames, 300);
+
+function select(i) {
+  cur = i;
+  PAGES.forEach((p, k) => {
+    p._art.classList.toggle('on', k === i);
+    p._li.classList.toggle('on', k === i);
+  });
+  document.getElementById('curPage').textContent = PAGES[i].t;
+}
+
+const present = document.getElementById('present');
+const pFrame = document.getElementById('pFrame');
+const pWrap = document.querySelector('.pwrap');
+
+function layoutPresent() {
+  const p = PAGES[cur];
+  const availW = window.innerWidth - 160;
+  const availH = window.innerHeight - 130;
+  const s = Math.min(availW / p.w, availH / p.h, 1.4);
+  pFrame.style.width = p.w + 'px';
+  pFrame.style.height = p.h + 'px';
+  pFrame.style.transform = 'scale(' + s + ')';
+  pWrap.style.width = (p.w * s) + 'px';
+  pWrap.style.height = (p.h * s) + 'px';
+}
+
+function paint(i) {
+  cur = i;
+  const p = PAGES[i];
+  document.getElementById('pTitle').textContent = p.t;
+  document.getElementById('pNum').textContent = (i + 1) + ' / ' + PAGES.length;
+  document.getElementById('pPrev').disabled = i === 0;
+  document.getElementById('pNext').disabled = i === PAGES.length - 1;
+  select(i);
+  layoutPresent();
+}
+
+function openPresent(i) {
+  pFrame.src = APP + '#' + PAGES[i].r;
+  present.classList.add('show');
+  paint(i);
+  if (!pFrame.src.includes('#')) { /* noop */ }
+}
+
+function go(d) {
+  const n = cur + d;
+  if (n < 0 || n >= PAGES.length) return;
+  pFrame.src = APP + '#' + PAGES[n].r;
+  paint(n);
+}
+
+function closePresent() {
+  present.classList.remove('show');
+  pFrame.src = 'about:blank';
+}
+
+document.getElementById('presentBtn').onclick = () => openPresent(cur);
+document.getElementById('pClose').onclick = closePresent;
+document.getElementById('pPrev').onclick = e => { e.stopPropagation(); go(-1); };
+document.getElementById('pNext').onclick = e => { e.stopPropagation(); go(1); };
+window.addEventListener('resize', () => { if (present.classList.contains('show')) layoutPresent(); });
+document.addEventListener('keydown', e => {
+  if (!present.classList.contains('show')) return;
+  if (e.key === 'Escape') closePresent();
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+
+const toastEl = document.getElementById('toast');
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+document.getElementById('shareBtn').onclick = async () => {
+  const url = location.href.split('#')[0];
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('链接已复制');
+  } catch (err) {
+    toast(url);
+  }
+};
+
+select(0);
+
+(function () {
+  const m = location.hash.match(/^#(\d+)$/);
+  if (m) {
+    const i = Math.min(PAGES.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+    setTimeout(() => openPresent(i), 400);
+  }
+})();
+</script>
+</body>
 </html>
