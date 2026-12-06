@@ -6,7 +6,7 @@
   "dir": "ltr",
   "display": "standalone",
   "orientation": "portrait",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "background_color": "#F8FAFC",
   "theme_color": "#2563EB",
