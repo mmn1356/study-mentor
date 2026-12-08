@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>点击测试</title>
+<style>
+html,body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif}
+body{min-height:1600px;background:#fff;color:#111}
+#btn{display:block;width:300px;height:80px;margin:120px auto 20px;font-size:24px;font-weight:700;color:#fff;background:#DC2626;border:0;border-radius:12px}
+#hint{text-align:center;font-size:22px;font-weight:700;color:#DC2626}
+#cnt{text-align:center;font-size:16px;color:#555;margin-top:8px}
+.tall{height:900px;background:linear-gradient(#EFF6FF,#DBEAFE);display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px;font-size:18px;color:#1E40AF}
+</style>
+</head>
+<body>
+<button id="btn">点我</button>
+<div id="hint">未点击</div>
+<div id="cnt">点击数 0</div>
+<div class="tall">滚动到这里说明滚轮/滑动生效</div>
+<script>
+let n = 0;
+document.getElementById('btn').addEventListener('click', () => {
+  n++;
+  document.body.style.background = '#DCFCE7';
+  document.getElementById('hint').textContent = '已点击 ' + n + ' 次';
+  document.getElementById('hint').style.color = '#15803D';
+  document.getElementById('cnt').textContent = '点击数 ' + n;
+});
+</script>
+</body>
+</html>
