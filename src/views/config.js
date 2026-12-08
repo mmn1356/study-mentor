@@ -128,6 +128,10 @@ export default {
     const examId = query.get('exam');
     const state = { weeks: 8, dailyMinutes: 120, startDate: todayKey(), level: 'normal', restDay: 7 };
 
+    // 缺少 mentor / exam 参数时 render 只输出引导态，页面里没有这些控件，
+    // 此时不能再绑事件，否则 querySelector 为 null 会抛错导致整页报错。
+    if (!root.querySelector('#weeks')) return;
+
     const estimate = root.querySelector('#estimate');
     const updateEstimate = () => {
       estimate.textContent = `${state.weeks} 周 · 约 ${Math.round((state.weeks * 7 * state.dailyMinutes) / 60)} 小时`;
