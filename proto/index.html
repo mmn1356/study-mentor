@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>学习导师计划 · 高保真原型演示</title>
+<style>
+:root{--blue:#2563EB;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--s:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.bar{height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.brand{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
+.acts{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.tag{font-size:12px;color:#0F766E;background:#CCFBF1;padding:4px 9px;border-radius:999px;white-space:nowrap}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue);color:var(--blue)}
+main{flex:1;display:flex;min-height:0}
+.pages{width:186px;flex:0 0 auto;overflow:auto;padding:12px 8px 20px;border-right:1px solid var(--line);background:#fff}
+.pages h2{font-size:12px;color:var(--muted);font-weight:500;margin:4px 8px 10px}
+.item{display:block;width:100%;text-align:left;font-size:13px;padding:8px 10px;border-radius:8px;border:0;background:transparent;color:var(--ink);cursor:pointer;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item:hover{background:var(--bg)}
+.item.on{background:#EFF6FF;color:var(--blue);font-weight:500}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;min-width:0;overflow:hidden}
+.phone{width:390px;height:844px;flex:0 0 auto;border-radius:40px;background:#0F172A;padding:10px;box-shadow:0 18px 50px rgba(15,23,42,.16);transform:scale(var(--s));transform-origin:center center}
+.phone iframe{width:100%;height:100%;border:0;border-radius:30px;background:#fff;display:block}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding:0 16px 16px}
+@media (max-width:660px){
+  .pages{display:none}
+  .stage{padding:0;overflow:hidden}
+  .phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:#fff;transform:none}
+  .phone iframe{border-radius:0}
+  .bar{height:46px;padding:0 12px}
+  .brand .sub{display:none}
+  .foot{display:none}
+}
+body.fs .bar,body.fs .pages,body.fs .foot{display:none}
+body.fs .stage{padding:0}
+body.fs .phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:#fff;transform:none}
+body.fs .phone iframe{border-radius:0}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">学习导师计划<span class="sub">高保真原型 · 11组</span></div>
+  <div class="acts">
+    <span class="tag">真机可交互</span>
+    <button id="full" type="button">全屏</button>
+  </div>
+</header>
+<main>
+  <aside class="pages">
+    <h2>页面</h2>
+    <div id="list"></div>
+  </aside>
+  <div class="stage">
+    <div class="phone"><iframe id="app" src="../index.html" title="学习导师计划应用"></iframe></div>
+  </div>
+</main>
+<div class="foot">框内是可以真实操作的应用：可选导师、生成计划、打卡，数据保存在本机浏览器。</div>
+<script>
+const PAGES=[
+  ['01 首页','#/'],
+  ['02 导师列表','#/mentor'],
+  ['03 导师详情','#/mentor/liu-xiaoyan'],
+  ['04 考试类型','#/exam'],
+  ['05 考试详情','#/exam/kaoyan'],
+  ['06 设置计划','#/config?mentor=liu-xiaoyan&exam=kaoyan'],
+  ['07 学习计划','#/plan'],
+  ['08 今日任务','#/today'],
+  ['09 学习统计','#/stats'],
+  ['10 我的计划','#/my-plans'],
+  ['11 数据备份','#/backup'],
+  ['12 关于我们','#/about'],
+  ['13 异常页 404','#/not-exist']
+];
+const app=document.getElementById('app');
+const list=document.getElementById('list');
+const items=[];
+PAGES.forEach(([name,hash])=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='item';b.textContent=name;b.dataset.hash=hash;
+  b.addEventListener('click',()=>{ nav(hash); });
+  list.appendChild(b);items.push(b);
+});
+function nav(hash){
+  try{
+    if(app.contentWindow) app.contentWindow.location.hash=hash;
+    else app.src='../index.html'+hash;
+  }catch(e){ app.src='../index.html'+hash; }
+  mark(hash);
+}
+function norm(h){ return (h||'').split('?')[0]; }
+function mark(hash){
+  const cur=norm(hash);
+  items.forEach(el=>{
+    el.classList.toggle('on', norm(el.dataset.hash)===cur);
+  });
+}
+app.addEventListener('load',()=>{
+  try{
+    const w=app.contentWindow;
+    const sync=()=>mark(w.location.hash||'#/');
+    w.addEventListener('hashchange',sync);
+    sync();
+  }catch(e){}
+});
+function fit(){
+  const st=document.querySelector('.stage');
+  if(document.body.classList.contains('fs')||window.innerWidth<=660){document.documentElement.style.setProperty('--s','1');return;}
+  const h=(st.clientHeight-48)/844;
+  const w=(st.clientWidth-48)/390;
+  const s=Math.min(1,h,w);
+  document.documentElement.style.setProperty('--s',String(Math.max(0.3,s)));
+}
+window.addEventListener('resize',fit);
+fit();
+document.getElementById('full').addEventListener('click',()=>{
+  document.body.classList.toggle('fs');
+  document.getElementById('full').textContent=document.body.classList.contains('fs')?'退出全屏':'全屏';
+  fit();
+});
+</script>
+</body>
+</html>
